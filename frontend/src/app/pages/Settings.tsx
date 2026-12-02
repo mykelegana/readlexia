@@ -59,16 +59,33 @@ export function Settings() {
               <label className="block text-sm font-semibold text-gray-700 mb-3">
                 Font Family
               </label>
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <button
+                  type="button"
+                  aria-pressed={settings.fontFamily === 'Lexend'}
+                  onClick={() => updateSettings({ fontFamily: 'Lexend' })}
+                  className={`rounded-lg border-2 p-4 text-left transition-all ${
+                    settings.fontFamily === 'Lexend'
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="mb-1 font-bold text-gray-800">Lexend</div>
+                  <div className="text-sm text-gray-600">
+                    Default system font
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={settings.fontFamily === 'OpenDyslexic'}
                   onClick={() => updateSettings({ fontFamily: 'OpenDyslexic' })}
-                  className={`p-4 border-2 rounded-lg text-left transition-all ${
+                  className={`rounded-lg border-2 p-4 text-left transition-all ${
                     settings.fontFamily === 'OpenDyslexic'
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
-                  <div className="font-bold text-gray-800 mb-1">
+                  <div className="mb-1 font-bold text-gray-800">
                     OpenDyslexic
                   </div>
                   <div className="text-sm text-gray-600">
@@ -76,14 +93,16 @@ export function Settings() {
                   </div>
                 </button>
                 <button
+                  type="button"
+                  aria-pressed={settings.fontFamily === 'Arial'}
                   onClick={() => updateSettings({ fontFamily: 'Arial' })}
-                  className={`p-4 border-2 rounded-lg text-left transition-all ${
+                  className={`rounded-lg border-2 p-4 text-left transition-all ${
                     settings.fontFamily === 'Arial'
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
-                  <div className="font-bold text-gray-800 mb-1">Arial</div>
+                  <div className="mb-1 font-bold text-gray-800">Arial</div>
                   <div className="text-sm text-gray-600">
                     Standard sans-serif font
                   </div>

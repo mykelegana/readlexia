@@ -280,7 +280,8 @@ export function Reader() {
             ...fontFamilyStyle,
             fontSize: `${settings.fontSize}px`,
             lineHeight: settings.lineSpacing,
-            letterSpacing: `${settings.letterSpacing}em`,
+            letterSpacing:
+              'calc(var(--reading-letter-spacing) * var(--reading-letter-spacing-scale))',
           }}
         >
           <div className="prose max-w-none">

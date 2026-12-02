@@ -13,7 +13,7 @@ export interface AccessibilitySettings {
 }
 
 const defaultSettings: AccessibilitySettings = {
-  fontSize: 16,
+  fontSize: 22,
   fontFamily: 'Lexend',
   lineSpacing: 1.8,
   letterSpacing: 0.12,
@@ -53,6 +53,7 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
       ['--reading-letter-spacing', root.style.getPropertyValue('--reading-letter-spacing')],
     ]);
     const previousTheme = root.getAttribute('data-theme');
+    const previousFontFamily = root.getAttribute('data-font-family');
 
     localStorage.setItem('accessibilitySettings', JSON.stringify(settings));
 
@@ -61,6 +62,7 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--reading-line-spacing', settings.lineSpacing.toString());
     root.style.setProperty('--reading-letter-spacing', `${settings.letterSpacing}em`);
     root.setAttribute('data-theme', settings.colorScheme);
+    root.setAttribute('data-font-family', settings.fontFamily);
 
     return () => {
       for (const [property, value] of previousValues) {
@@ -75,6 +77,12 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
         root.removeAttribute('data-theme');
       } else {
         root.setAttribute('data-theme', previousTheme);
+      }
+
+      if (previousFontFamily === null) {
+        root.removeAttribute('data-font-family');
+      } else {
+        root.setAttribute('data-font-family', previousFontFamily);
       }
     };
   }, [settings]);
