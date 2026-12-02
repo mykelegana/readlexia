@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { UserPlus } from 'lucide-react';
+import { APP_NAME } from '../../constants/app';
 
 export function Register() {
   const [name, setName] = useState('');
@@ -53,7 +54,7 @@ export function Register() {
           <div className="mb-6 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-lg">
             <p className="font-semibold">You're already logged in!</p>
             <p className="text-sm mt-1">
-              <Link to="/dashboard" className="underline hover:text-blue-800">
+              <Link to="/dashboard" className="text-link hover:text-blue-800">
                 Go to Dashboard
               </Link>
             </p>
@@ -67,10 +68,10 @@ export function Register() {
           <h1 className="text-3xl font-bold text-gray-800 mb-2">
             Create Account
           </h1>
-          <p className="text-gray-600">Join ReaDlexia today</p>
+          <p className="text-gray-600">Join {APP_NAME} today</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="auth-form space-y-6">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
               {error}
@@ -89,7 +90,7 @@ export function Register() {
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-12 w-full bg-input-background px-4 py-0 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="John Doe"
               disabled={loading}
             />
@@ -107,7 +108,7 @@ export function Register() {
               id="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-12 w-full bg-input-background px-4 py-0 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="you@example.com"
               disabled={loading}
             />
@@ -125,7 +126,7 @@ export function Register() {
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-12 w-full bg-input-background px-4 py-0 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="••••••••"
               disabled={loading}
             />
@@ -143,7 +144,7 @@ export function Register() {
               id="confirmPassword"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-12 w-full bg-input-background px-4 py-0 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="••••••••"
               disabled={loading}
             />
@@ -152,7 +153,7 @@ export function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 border-2 border-transparent bg-blue-600 px-6 text-button font-semibold text-white rounded-2xl hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
             {loading ? 'Creating Account...' : 'Create Account'}
           </button>
@@ -163,7 +164,7 @@ export function Register() {
             Already have an account?{' '}
             <Link
               to="/login"
-              className="text-blue-600 font-semibold hover:underline"
+              className="text-link text-blue-600 font-semibold"
             >
               Sign in
             </Link>
@@ -171,7 +172,7 @@ export function Register() {
         </div>
 
         <div className="mt-6 text-center">
-          <Link to="/" className="text-gray-600 hover:text-gray-800">
+          <Link to="/" className="text-link text-gray-600 hover:text-gray-800">
             ← Back to Home
           </Link>
         </div>

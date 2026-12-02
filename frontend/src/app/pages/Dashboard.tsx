@@ -1,13 +1,13 @@
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { useDocuments } from '../contexts/DocumentContext';
-import { Navigation } from '../components/Navigation';
-import { FileText, BookOpen, Settings, Tag } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { useDocuments } from "../contexts/DocumentContext";
+import { Navigation } from "../components/Navigation";
+import { FileText, BookOpen, Settings, Tag, Clock3 } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   documentsService,
   type DashboardStats,
-} from '../../services/documents.service';
+} from "../../services/documents.service";
 
 export function Dashboard() {
   const { user } = useAuth();
@@ -20,7 +20,7 @@ export function Dashboard() {
 
   useEffect(() => {
     if (!user) {
-      navigate('/login');
+      navigate("/login");
     }
   }, [user, navigate]);
 
@@ -31,7 +31,7 @@ export function Dashboard() {
         const stats = await documentsService.getDashboardStats();
         setDashboardStats(stats);
       } catch (error) {
-        console.error('Error loading dashboard stats:', error);
+        console.error("Error loading dashboard stats:", error);
       } finally {
         setStatsLoading(false);
       }
@@ -45,14 +45,14 @@ export function Dashboard() {
   if (!user) return null;
 
   const formatDate = (dateString: string | null) => {
-    if (!dateString) return 'No activity yet';
+    if (!dateString) return "No activity yet";
     const date = new Date(dateString);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 0) return 'Today';
-    if (diffDays === 1) return 'Yesterday';
+    if (diffDays === 0) return "Today";
+    if (diffDays === 1) return "Yesterday";
     if (diffDays < 7) return `${diffDays} days ago`;
     if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
     return `${Math.floor(diffDays / 30)} months ago`;
@@ -60,134 +60,136 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <style>
+        {`
+          @layer base {
+            .dashboard-welcome__subtitle,
+            .dashboard-action__description {
+              margin-block-end: 0 !important;
+            }
+
+            .dashboard-action__title {
+              font-size: var(--font-size-body) !important;
+              font-weight: var(--font-weight-semibold) !important;
+            }
+          }
+        `}
+      </style>
       <Navigation />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <main className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8">
         {/* Welcome Section */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl shadow-xl p-8 mb-8 text-white">
-          <h1 className="text-4xl font-bold mb-2">
+        <section className="dashboard-welcome rounded-2xl bg-primary p-8 text-primary-foreground shadow-xl">
+          <h1 className="mb-2 text-heading-1 font-bold">
             Welcome back, {user.name}!
           </h1>
-          <p className="text-xl text-blue-100">
+          <p className="dashboard-welcome__subtitle text-body text-white">
             Ready to continue your reading journey?
           </p>
-        </div>
+        </section>
 
         {/* Stats Grid */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                <FileText className="text-blue-600" size={24} />
-              </div>
+        <section className="grid auto-rows-fr grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex h-full flex-col items-start gap-3 rounded-xl bg-white p-6 shadow-lg">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
+              <FileText className="text-blue-600" size={24} />
             </div>
-            <div className="text-3xl font-bold text-gray-800">
-              {documents.length}
+            <div className="max-w-full break-words text-[1.75rem] font-bold leading-tight text-gray-800">
+              {statsLoading ? "..." : dashboardStats?.totalDocuments}
             </div>
-            <div className="text-gray-600">Total Documents</div>
+            <div className="text-[1rem] font-normal text-gray-600">
+              Total Documents
+            </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <BookOpen className="text-green-600" size={24} />
-              </div>
+          <div className="flex h-full flex-col items-start gap-3 rounded-xl bg-white p-6 shadow-lg">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
+              <BookOpen className="text-green-600" size={24} />
             </div>
-            <div className="text-3xl font-bold text-gray-800">
-              {statsLoading ? '...' : dashboardStats?.totalWords || 0}
+            <div className="max-w-full break-words text-[1.75rem] font-bold leading-tight text-gray-800">
+              {statsLoading ? "..." : dashboardStats?.totalWords}
             </div>
-            <div className="text-gray-600">Total Words Read</div>
+            <div className="text-[1rem] font-normal text-gray-600">
+              Total Words Count
+            </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                <Tag className="text-purple-600" size={24} />
-              </div>
+          <div className="flex h-full flex-col items-start gap-3 rounded-xl bg-white p-6 shadow-lg">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100">
+              <Tag className="text-purple-600" size={24} />
             </div>
-            <div className="text-3xl font-bold text-gray-800">
+            <div className="max-w-full break-words text-[1.75rem] font-bold leading-tight text-gray-800">
+              {statsLoading ? "..." : dashboardStats?.mostUsedCategory}
+            </div>
+            <div className="text-[1rem] font-normal text-gray-600">
+              Most Used Category
+            </div>
+          </div>
+
+          <div className="flex h-full flex-col items-start gap-3 rounded-xl bg-white p-6 shadow-lg">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-100">
+              <Clock3 className="text-orange-600" size={24} />
+            </div>
+            <div className="max-w-full break-words text-[1.75rem] font-bold leading-tight text-gray-800">
               {statsLoading
-                ? '...'
-                : dashboardStats?.mostUsedCategory || 'None'}
+                ? "..."
+                : formatDate(dashboardStats?.lastActivityDate ?? null)}
             </div>
-            <div className="text-gray-600">Most Used Category</div>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Settings className="text-orange-600" size={24} />
-              </div>
+            <div className="text-[1rem] font-normal text-gray-600">
+              Last Time Took Exercise
             </div>
-            <div className="text-3xl font-bold text-gray-800">Active</div>
-            <div className="text-gray-600">Profile Status</div>
           </div>
-        </div>
+        </section>
 
         {/* Quick Actions */}
-        <div className="bg-white rounded-xl shadow-lg p-8 mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">
+        <section className="rounded-xl bg-white p-8 shadow-lg">
+          <h2 className="mb-4 text-heading-2 font-bold text-gray-800">
             Quick Actions
           </h2>
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid auto-rows-fr gap-4 md:grid-cols-3">
             <button
-              onClick={() => navigate('/documents')}
-              className="p-6 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
+              onClick={() => navigate("/documents")}
+              className="flex h-full min-h-12 flex-col items-start rounded-lg border-2 border-gray-200 p-6 text-left transition-all hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <FileText className="text-blue-600 mb-3" size={32} />
-              <h3 className="font-bold text-gray-800 mb-2">Upload Document</h3>
-              <p className="text-gray-600 text-sm">Add new reading materials</p>
+              <h3 className="dashboard-action__title mb-2 font-semibold text-gray-800">
+                Upload Document
+              </h3>
+              <p className="dashboard-action__description text-[1rem] text-gray-600">
+                Add new reading materials
+              </p>
             </button>
 
             <button
-              onClick={() => navigate('/settings')}
-              className="p-6 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
+              onClick={() => navigate("/settings")}
+              className="flex h-full min-h-12 flex-col items-start rounded-lg border-2 border-gray-200 p-6 text-left transition-all hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Settings className="text-blue-600 mb-3" size={32} />
-              <h3 className="font-bold text-gray-800 mb-2">Adjust Settings</h3>
-              <p className="text-gray-600 text-sm">
+              <h3 className="dashboard-action__title mb-2 font-semibold text-gray-800">
+                Adjust Settings
+              </h3>
+              <p className="dashboard-action__description text-[1rem] text-gray-600">
                 Customize your reading experience
               </p>
             </button>
 
             <button
-              onClick={() => navigate('/help')}
-              className="p-6 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
+              onClick={() => navigate("/help")}
+              className="flex h-full min-h-12 flex-col items-start rounded-lg border-2 border-gray-200 p-6 text-left transition-all hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <BookOpen className="text-blue-600 mb-3" size={32} />
-              <h3 className="font-bold text-gray-800 mb-2">View Tutorials</h3>
-              <p className="text-gray-600 text-sm">
+              <h3 className="dashboard-action__title mb-2 font-semibold text-gray-800">
+                View Tutorials
+              </h3>
+              <p className="dashboard-action__description text-[1rem] text-gray-600">
                 Learn how to use the tools
               </p>
             </button>
           </div>
-        </div>
-
-        {/* Stats Info */}
-        {dashboardStats && !statsLoading && (
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
-            <h3 className="font-semibold text-blue-900 mb-3">
-              Your Reading Stats
-            </h3>
-            <div className="grid md:grid-cols-3 gap-4 text-sm text-blue-800">
-              <div>
-                <span className="font-semibold">Average Document Length:</span>{' '}
-                {dashboardStats.averageDocumentLength} words
-              </div>
-              <div>
-                <span className="font-semibold">Last Activity:</span>{' '}
-                {formatDate(dashboardStats.lastActivityDate)}
-              </div>
-              <div>
-                <span className="font-semibold">Documents:</span>{' '}
-                {dashboardStats.totalDocuments}
-              </div>
-            </div>
-          </div>
-        )}
+        </section>
 
         {/* Recent Documents */}
-        <div className="bg-white rounded-xl shadow-lg p-8">
+        <section className="rounded-xl bg-white p-8 shadow-lg">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">
             Recent Documents
           </h2>
@@ -196,7 +198,7 @@ export function Dashboard() {
               <FileText className="mx-auto text-gray-400 mb-4" size={48} />
               <p className="text-gray-600 mb-4">No documents yet</p>
               <button
-                onClick={() => navigate('/documents')}
+                onClick={() => navigate("/documents")}
                 className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
               >
                 Upload Your First Document
@@ -219,17 +221,17 @@ export function Dashboard() {
                         {doc.title}
                       </h3>
                       <p className="text-sm text-gray-600">
-                        {doc.category} •{' '}
+                        {doc.category} •{" "}
                         {doc.createdAt
                           ? new Date(doc.createdAt).toLocaleDateString(
-                              'en-US',
+                              "en-US",
                               {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
                               },
                             )
-                          : 'Unknown Date'}
+                          : "Unknown Date"}
                       </p>
                     </div>
                   </div>
@@ -257,8 +259,8 @@ export function Dashboard() {
               ))}
             </div>
           )}
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
   );
 }

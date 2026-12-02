@@ -1,98 +1,126 @@
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
 import {
   Book,
+  BookOpen,
   Eye,
   Settings,
   FileText,
   Sparkles,
   Lightbulb,
   Target,
-} from 'lucide-react';
+} from "lucide-react";
+import { Button } from "../components/ui/button";
+import { APP_NAME } from "../../constants/app";
 
 export function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <style>
+        {`
+          @layer base {
+            .home-hero h1,
+            .home-hero [role="paragraph"] {
+              text-align: center !important;
+            }
+
+            .home-header .brand-tagline {
+              max-width: 60ch !important;
+              text-align: center !important;
+            }
+          }
+        `}
+      </style>
       <div className="max-w-7xl mx-auto px-6 py-12">
         {/* Header */}
-        <header className="text-center mb-16">
-          <h1 className="text-6xl font-bold text-blue-600 mb-4">ReaDlexia</h1>
-          <p className="text-2xl text-gray-700">
+        <header className="home-header mb-8 text-center">
+          <div className="mb-3 flex items-center justify-center gap-3">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white">
+              <BookOpen size={28} aria-hidden="true" />
+            </span>
+            <span className="whitespace-nowrap text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-tight text-blue-700">
+              {APP_NAME}
+            </span>
+          </div>
+          <p className="brand-tagline mx-auto !max-w-[45ch] text-center text-xl text-gray-800">
             Empowering readers with dyslexia through accessible reading tools
           </p>
         </header>
 
         {/* Hero Section */}
-        <div className="bg-white rounded-2xl shadow-xl p-12 mb-12 text-center">
-          <h2 className="text-4xl font-bold text-gray-800 mb-6">
-            Read with Confidence
-          </h2>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Our platform provides specialized tools designed for dyslexic
-            readers, including cursor-following reading rulers, automatic
-            syllable splitting, and customizable accessibility settings.
-          </p>
-          <div className="flex gap-4 justify-center">
-            <Link
-              to="/register"
-              className="px-8 py-4 bg-blue-600 text-white rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors"
+        <section className="home-hero mb-8 rounded-2xl bg-white p-10 text-left shadow-xl">
+          <div className="flex flex-col gap-6">
+            <h1 className="text-center text-heading-1 font-bold text-gray-800">
+              Read with confidence
+            </h1>
+            <div
+              role="paragraph"
+              className="mx-auto max-w-[60ch] text-center text-xl leading-body text-gray-700"
             >
-              Get Started
-            </Link>
-            <Link
-              to="/login"
-              className="px-8 py-4 bg-white text-blue-600 border-2 border-blue-600 rounded-lg text-lg font-semibold hover:bg-blue-50 transition-colors"
-            >
-              Sign In
-            </Link>
+              Our platform provides specialized tools designed for dyslexic
+              readers, including cursor-following reading rulers, automatic
+              syllable splitting, and customizable accessibility settings.
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <Button asChild className="w-full min-w-40 sm:w-auto">
+                <Link to="/register">Get Started</Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="w-full min-w-40 border-primary bg-white text-primary hover:bg-blue-50 sm:w-auto"
+              >
+                <Link to="/login">Sign In</Link>
+              </Button>
+            </div>
           </div>
-        </div>
+        </section>
 
         {/* Features Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          <div className="bg-white rounded-xl shadow-lg p-8 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+        <div className="mb-8 grid auto-rows-fr items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div className="flex h-full flex-col items-start rounded-xl bg-white p-8 text-left shadow-lg">
+            <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
               <Eye className="text-blue-600" size={32} />
             </div>
-            <h3 className="text-xl font-bold text-gray-800 mb-3">
+            <h3 className="mb-3 text-xl font-semibold text-gray-800">
               Reading Ruler
             </h3>
-            <p className="text-gray-600">
+            <p className="text-base text-gray-700">
               Cursor-following ruler helps you focus on the current line
             </p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-8 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+          <div className="flex h-full flex-col items-start rounded-xl bg-white p-8 text-left shadow-lg">
+            <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
               <Book className="text-green-600" size={32} />
             </div>
-            <h3 className="text-xl font-bold text-gray-800 mb-3">
+            <h3 className="mb-3 text-xl font-semibold text-gray-800">
               Syllable Splitter
             </h3>
-            <p className="text-gray-600">
+            <p className="text-base text-gray-700">
               Automatic syllable separation for complex words
             </p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-8 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4">
+          <div className="flex h-full flex-col items-start rounded-xl bg-white p-8 text-left shadow-lg">
+            <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-purple-100">
               <Settings className="text-purple-600" size={32} />
             </div>
-            <h3 className="text-xl font-bold text-gray-800 mb-3">
+            <h3 className="mb-3 text-xl font-semibold text-gray-800">
               Custom Settings
             </h3>
-            <p className="text-gray-600">
+            <p className="text-base text-gray-700">
               Adjust fonts, colors, spacing to match your preferences
             </p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-8 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
+          <div className="flex h-full flex-col items-start rounded-xl bg-white p-8 text-left shadow-lg">
+            <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-orange-100">
               <FileText className="text-orange-600" size={32} />
             </div>
-            <h3 className="text-xl font-bold text-gray-800 mb-3">
+            <h3 className="mb-3 text-xl font-semibold text-gray-800">
               Document Manager
             </h3>
-            <p className="text-gray-600">
+            <p className="text-base text-gray-700">
               Upload and organize your reading materials
             </p>
           </div>

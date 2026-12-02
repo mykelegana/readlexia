@@ -4,11 +4,15 @@
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Readlexia - Dyslexia Friendly Website</title>
+      <title>Dyslexia Friendly Website</title>
     </head>
 
     <body>
       <div id="root"></div>
+      <script type="module">
+        import { APP_NAME } from "/src/constants/app.ts";
+        document.title = `${APP_NAME} - Dyslexia Friendly Website`;
+      </script>
       <script type="module" src="/src/main.tsx"></script>
     </body>
   </html>

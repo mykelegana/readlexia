@@ -1,14 +1,39 @@
-/* OpenDyslexic Font - Dyslexia-friendly font */
 @font-face {
-  font-family: 'OpenDyslexic';
-  src: url('https://www.opendyslexic.org/downloads/OpenDyslexic-Regular.otf') format('opentype');
-  font-weight: normal;
+  font-family: 'Lexend';
+  src: url('/fonts/lexend-latin-400-normal.woff2') format('woff2');
   font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  src: url('/fonts/lexend-latin-600-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  src: url('/fonts/lexend-latin-700-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'OpenDyslexic';
-  src: url('https://www.opendyslexic.org/downloads/OpenDyslexic-Bold.otf') format('opentype');
-  font-weight: bold;
+  src: url('/fonts/OpenDyslexic-Regular.woff2') format('woff2');
   font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/OpenDyslexic-Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
 }

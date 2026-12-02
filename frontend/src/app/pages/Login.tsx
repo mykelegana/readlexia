@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { LogIn, KeyRound } from 'lucide-react';
 import { authService } from '../../services/auth.service';
+import { APP_NAME } from '../../constants/app';
 
 export function Login() {
   const [email, setEmail] = useState('');
@@ -79,7 +80,7 @@ export function Login() {
           <div className="mb-6 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-lg">
             <p className="font-semibold">You're already logged in!</p>
             <p className="text-sm mt-1">
-              <Link to="/dashboard" className="underline hover:text-blue-800">
+              <Link to="/dashboard" className="text-link hover:text-blue-800">
                 Go to Dashboard
               </Link>
             </p>
@@ -93,11 +94,11 @@ export function Login() {
           <h1 className="text-3xl font-bold text-gray-800 mb-2">
             Welcome Back
           </h1>
-          <p className="text-gray-600">Sign in to continue to ReaDlexia</p>
+          <p className="text-gray-600">Sign in to continue to {APP_NAME}</p>
         </div>
 
         {!showForgotPassword ? (
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="auth-form space-y-6">
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
                 {error}
@@ -116,7 +117,7 @@ export function Login() {
                 id="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-12 w-full bg-input-background px-4 py-0 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="you@example.com"
                 disabled={loading}
               />
@@ -134,7 +135,7 @@ export function Login() {
                 id="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-12 w-full bg-input-background px-4 py-0 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="••••••••"
                 disabled={loading}
               />
@@ -143,13 +144,13 @@ export function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 border-2 border-transparent bg-blue-600 px-6 text-button font-semibold text-white rounded-2xl hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleForgotPassword} className="space-y-6">
+          <form onSubmit={handleForgotPassword} className="auth-form space-y-6">
             <div className="text-sm text-gray-600 mb-4 bg-gray-50 p-3 rounded-lg">
               Enter your email address and a new password below to reset your
               password directly.
@@ -166,7 +167,7 @@ export function Login() {
                 id="resetEmail"
                 value={resetEmail}
                 onChange={(e) => setResetEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-12 w-full bg-input-background px-4 py-0 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="you@example.com"
                 required
               />
@@ -183,7 +184,7 @@ export function Login() {
                 id="resetNewPassword"
                 value={resetNewPassword}
                 onChange={(e) => setResetNewPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-12 w-full bg-input-background px-4 py-0 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="••••••••"
                 required
               />
@@ -202,7 +203,7 @@ export function Login() {
 
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 border-2 border-transparent bg-blue-600 px-6 text-button font-semibold text-white rounded-2xl hover:bg-blue-700 transition-colors"
             >
               <KeyRound size={18} />
               Reset Password
@@ -215,7 +216,7 @@ export function Login() {
             <>
               <button
                 onClick={() => setShowForgotPassword(true)}
-                className="text-blue-600 font-semibold hover:underline text-sm"
+                className="text-blue-600 font-semibold text-sm"
               >
                 Forgot Password?
               </button>
@@ -223,7 +224,7 @@ export function Login() {
                 Don't have an account?{' '}
                 <Link
                   to="/register"
-                  className="text-blue-600 font-semibold hover:underline"
+                  className="text-link text-blue-600 font-semibold"
                 >
                   Create one
                 </Link>
@@ -236,7 +237,7 @@ export function Login() {
                 setResetError('');
                 setResetMessage('');
               }}
-              className="text-blue-600 font-semibold hover:underline text-sm"
+              className="text-blue-600 font-semibold text-sm"
             >
               Back to Login
             </button>
@@ -244,7 +245,7 @@ export function Login() {
         </div>
 
         <div className="mt-6 text-center">
-          <Link to="/" className="text-gray-600 hover:text-gray-800">
+          <Link to="/" className="text-link text-gray-600 hover:text-gray-800">
             ← Back to Home
           </Link>
         </div>
