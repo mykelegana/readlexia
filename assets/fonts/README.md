@@ -1,22 +1,23 @@
-# Fonts kept from the web version
+# Fonts
 
-These font files were used by the old web app (preserved in git tag `web-v1-final`).
-They are kept here so the Android app can reuse the same typefaces. All three are
-licensed under the SIL Open Font License 1.1; each licence file must ship with the font.
+The four reading fonts offered in the app. All are licensed under the SIL Open Font Licence 1.1.
+Keep each licence file next to the fonts it covers.
 
-| Font | Files here | Format | Licence file |
-|---|---|---|---|
-| OpenDyslexic | `OpenDyslexic-Regular.woff2`, `OpenDyslexic-Bold.woff2` | WOFF2 | `OFL-OpenDyslexic.txt` |
-| Lexend | `lexend-latin-400-normal.woff2`, `-600-`, `-700-` | WOFF2 | `OFL-Lexend.txt` |
-| Atkinson Hyperlegible | `AtkinsonHyperlegible-Regular.ttf`, `AtkinsonHyperlegible-Bold.ttf` | TTF | `OFL-AtkinsonHyperlegible.txt` |
+## Android app (use these)
 
-## Before using them in the Android app
+`../android-assets/fonts/` holds the TTF/OTF files that Android can load. Gradle bundles that
+folder into the APK (see `mobile/android/app/build/gradle`'s `sourceSets`).
 
-- **Android cannot load WOFF2 fonts.** React Native on Android needs `.ttf` or `.otf`
-  files. Only the Atkinson Hyperlegible files can be used as they are.
-- **OpenDyslexic has a Reserved Font Name** ("OpenDyslexic", see the second line of
-  `OFL-OpenDyslexic.txt`). Converting the WOFF2 file ourselves could count as a
-  "Modified Version" under the OFL, which may not use that name. Download the official
-  TTF/OTF release from the OpenDyslexic project instead of converting.
-- The Lexend files here are the Latin subset only. Get the full TTF release from the
-  Lexend project for the app.
+| Font | Files | Source |
+| --- | --- | --- |
+| OpenDyslexic | OpenDyslexic-Regular.otf, OpenDyslexic-Bold.otf | github.com/antijingoist/opendyslexic (`compiled/`) |
+| Lexend | Lexend-Regular.ttf, Lexend-Bold.ttf | github.com/googlefonts/lexend |
+| Atkinson Hyperlegible | AtkinsonHyperlegible-Regular.ttf, AtkinsonHyperlegible-Bold.ttf | Braille Institute |
+
+Licences: `../android-assets/licenses/`. The files are the official ones, not converted by us.
+OpenDyslexic's licence reserves the name "OpenDyslexic", so never convert or modify its files.
+
+## This folder (old web build)
+
+The `.woff2` files here came from the old web version. Android cannot load WOFF2. They are kept only
+for reference and are not used by the app.
