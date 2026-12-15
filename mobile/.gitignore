@@ -1,0 +1,15 @@
+# Android build output and local files
+android/build/
+android/app/build/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/app/.cxx/
+*.hprof
+*.iml
+.idea/
+*.jsbundle
+.metro-health-check*
+coverage/
+# keep the standard debug keystore (public, used only for debug builds)
+!android/app/debug.keystore

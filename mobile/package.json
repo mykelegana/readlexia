@@ -1,6 +1,47 @@
 {
   "name": "@readlexia/mobile",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "Readlexia React Native Android app (not created yet)"
+  "description": "Readlexia Android app (React Native + TypeScript, strict)",
+  "main": "index.js",
+  "scripts": {
+    "start": "react-native start",
+    "android": "react-native run-android",
+    "lint": "eslint src __tests__",
+    "type-check": "tsc --noEmit",
+    "test": "jest",
+    "build:debug": "cd android && gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@op-engineering/op-sqlite": "^19.0.8",
+    "@react-navigation/bottom-tabs": "^7.22.1",
+    "@react-navigation/native": "^7.5.3",
+    "@react-navigation/native-stack": "^7.21.2",
+    "@readlexia/engine": "0.1.0",
+    "react": "19.3.0",
+    "react-native": "0.89.1",
+    "react-native-safe-area-context": "^5.11.1",
+    "react-native-screens": "^4.31.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "21.1.2",
+    "@react-native-community/cli-platform-android": "21.1.2",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
+    "@react-native/jest-preset": "0.89.1",
+    "@react-native/metro-config": "0.89.1",
+    "@react-native/typescript-config": "0.89.1",
+    "@types/jest": "^29.5.13",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.2.0",
+    "@types/react-test-renderer": "^19.1.0",
+    "jest": "^29.6.3",
+    "react-test-renderer": "19.3.0"
+  },
+  "engines": {
+    "node": ">= 22.11.0"
+  }
 }
