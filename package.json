@@ -1,0 +1,13 @@
+{
+  "name": "readlexia",
+  "private": true,
+  "description": "Readlexia monorepo: Android app (mobile), NestJS API (backend) and shared TypeScript engine (packages/engine)",
+  "workspaces": [
+    "backend",
+    "mobile",
+    "packages/engine"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
