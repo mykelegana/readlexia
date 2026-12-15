@@ -1,6 +1,57 @@
 {
   "name": "@readlexia/engine",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "Shared pure-TypeScript logic for Readlexia (not started yet)"
+  "description": "Readlexia phonics engine: skills, grapheme parser, syllable splitter, BKT, spaced repetition, next-step rules, decodability checker and word bank (pure TypeScript, no React, no Node APIs)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src tools scripts test",
+    "type-check": "tsc -p tsconfig.src.json --noEmit && tsc -p tsconfig.json --noEmit",
+    "test": "jest --coverage",
+    "build-dictionary": "ts-node --project tsconfig.json scripts/build-dictionary.ts",
+    "build-seed": "ts-node --project tsconfig.json scripts/build-seed.ts",
+    "export-review": "ts-node --project tsconfig.json scripts/export-review.ts"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20.0.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/test"
+    ],
+    "transform": {
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.json"
+        }
+      ]
+    },
+    "collectCoverageFrom": [
+      "src/**/*.ts",
+      "tools/**/*.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      }
+    },
+    "coverageReporters": [
+      "text-summary",
+      "text"
+    ]
+  }
 }

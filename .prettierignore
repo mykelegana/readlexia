@@ -7,3 +7,10 @@ package-lock.json
 assets/fonts/
 docs/*.pdf
 docs/*.docx
+
+# Generated engine data (one long line or one item per line, written by scripts)
+packages/engine/src/data/cmudict-subset.ts
+packages/engine/src/data/word-bank-v1.ts
+
+# Generated evaluator checklist (written by npm run export-review -w packages/engine)
+docs/evaluator-review/
