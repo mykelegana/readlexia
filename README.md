@@ -8,18 +8,24 @@ John Michael C. Nanos, Justin Mykel C. Egana and Stanly Andrei B. Amoyo.
 
 Readlexia is being rebuilt as an **Android app** (React Native + TypeScript), with an
 optional NestJS + MySQL backend for accounts, sync and the AI features. The planned
-features are listed in [CLAUDE.md](CLAUDE.md) and come from the approved capstone paper.
+features are listed in [CLAUDE.md](CLAUDE.md) and come from the capstone paper. Where the
+code differs from the approved paper, the difference is logged in
+[docs/DEVIATIONS.md](docs/DEVIATIONS.md).
 
 ## Current status
 
-The rebuild has only just started. Right now:
+Phase 2 of the rebuild is done. Right now:
 
 - **`mobile/`** has no app code. It only holds a placeholder `package.json`.
 - **`packages/engine/`** has no code. It is a placeholder for the shared phonics logic.
-- **`backend/`** is still the old web version's API (users, documents, exercises,
-  admin, notifications). It will be cleaned up and changed to match the paper's
-  data model in a later phase. It still uses `synchronize: true` and has known
-  security issues. Do not deploy it. See [docs/AUDIT_REPORT.md](docs/AUDIT_REPORT.md).
+- **`backend/`** has accounts and security only:
+  - sign-up, login, refresh tokens and password reset by emailed code;
+  - `/me`, roles, and feedback;
+  - the database tables of the ERD, created by a TypeORM migration.
+
+  There are no sync, content or AI endpoints yet. The tables for them exist but are
+  empty and unused.
+
 - The old web version (React + Vite frontend and the backend as it was) is preserved
   in the git tag **`web-v1-final`**: `git checkout web-v1-final`.
 
@@ -27,13 +33,13 @@ The rebuild has only just started. Right now:
 
 ```
 Readlexia/
-├── backend/            NestJS + TypeORM + MySQL API (old web API, pending cleanup)
+├── backend/            NestJS + TypeORM + MySQL API
 ├── mobile/             React Native Android app (not created yet)
 ├── packages/
 │   └── engine/         Shared pure-TypeScript logic (not started yet)
 ├── assets/
 │   └── fonts/          Font files and their SIL OFL licences (see its README)
-├── docs/               Audit report; the capstone paper is kept locally, not committed
+├── docs/               Audit report and deviations log (the paper stays local, not committed)
 ├── eslint.config.mjs   ESLint config for all workspaces
 ├── tsconfig.base.json  Strict TypeScript settings for the new packages
 └── package.json        npm workspaces root and shared scripts
@@ -62,27 +68,45 @@ npm install
 | `npm run format:check` | Prettier check over the repo                     |
 | `npm run format`       | Prettier write over the repo                     |
 
-At the moment only `backend/` has these scripts. The backend does **not** pass yet:
-the configs are strict, and the old code fails lint and type-check. Fixing that is
-part of the backend-cleanup phase.
+At the moment only `backend/` has these scripts. `npm test` runs the backend unit
+tests, which need no database.
 
 ## Running the backend
 
-1. Create an empty MySQL database.
-2. Copy `backend/.env.example` to `backend/.env` and fill it in. The variables are
-   `NODE_ENV`, `PORT`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`,
-   `DB_DATABASE`, `JWT_SECRET` and `FRONTEND_URL`.
-3. Start it in watch mode:
+1. Create a new, empty MySQL 8 database. Don't reuse a database made by the old web version.
+2. Copy `backend/.env.example` to `backend/.env` and fill it in. The file explains
+   each variable. The API refuses to start if a required value is missing.
+3. Create the tables. Schema changes only ever go through migrations:
+
+   ```bash
+   npm run migration:run -w backend
+   ```
+
+4. Start the API in watch mode:
 
    ```bash
    npm run start:dev -w backend
    ```
 
-The old backend creates and alters tables on startup (`synchronize: true`). Point it
-only at a throwaway database.
+### Backend commands
 
-Other backend commands: `npm run build -w backend`, `npm run test:e2e -w backend`.
-The e2e tests need a running MySQL database.
+| Command (add `-w backend`)                                        | What it does                                           |
+| ----------------------------------------------------------------- | ------------------------------------------------------ |
+| `npm run test`                                                    | Unit tests, no database needed                         |
+| `npm run test:e2e`                                                | End-to-end tests on a real MySQL database (see below)  |
+| `npm run migration:run` / `migration:revert`                      | Apply or undo migrations (uses `backend/.env`)         |
+| `npm run migration:generate -- src/database/migrations/Name`      | Generate a migration from entity changes               |
+| `npm run migration:run:prod`                                      | Apply migrations from the compiled build (deployments) |
+| `npm run create-staff -- --email <email> --role evaluator\|admin` | Create a staff account or give an account a staff role |
+
+**Staff accounts.** `create-staff` is the only way to make evaluator or admin
+accounts; sign-up always creates a normal user. For a new account it prints a
+temporary password once.
+
+**End-to-end tests.** They drop and recreate the database named by
+`TEST_DB_DATABASE` (default `readlexia_test`, and it must end in `_test`), then run
+the migrations. Set `TEST_DB_HOST`, `TEST_DB_PORT`, `TEST_DB_USERNAME` and
+`TEST_DB_PASSWORD` if your MySQL is not `root@127.0.0.1:3306` with no password.
 
 ## Running the Android app
 
