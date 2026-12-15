@@ -1,208 +1,76 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
-import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto';
+import { isDuplicateEntryError } from '../common/db-errors';
 import { User } from '../users/user.entity';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { toUserView, UserView } from '../users/user.view';
+import { LoginDto, RegisterDto } from './dto/auth.dto';
+import { normalizeEmail } from './email';
+import { PasswordHasher } from './password-hasher.service';
+import { TokenPair, TokenService } from './token.service';
+
+export interface AuthResult {
+  user: UserView;
+  tokens: TokenPair;
+}
+
+export const EMAIL_TAKEN = 'An account with this email already exists.';
+const BAD_CREDENTIALS = 'Email or password is incorrect.';
+export const ACCOUNT_INACTIVE = 'This account is not active. Please contact the Readlexia team.';
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
-
   constructor(
-    @InjectRepository(User)
-    private usersRepository: Repository<User>,
-    private jwtService: JwtService,
-  ) { }
+    @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly hasher: PasswordHasher,
+    private readonly tokens: TokenService,
+  ) {}
 
-  async register(registerDto: RegisterDto): Promise<{ user: User; accessToken: string }> {
-    try {
-      const { email, password, name } = registerDto;
-      this.logger.log(`Registration attempt for email: ${email}`);
-
-      // Check if user already exists
-      const existingUser = await this.usersRepository.findOne({ where: { email } });
-      if (existingUser) {
-        this.logger.warn(`Registration failed - email already exists: ${email}`);
-        throw new ConflictException('User with this email already exists');
-      }
-
-      // Hash password
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      // Create user
-      const user = this.usersRepository.create({
-        email,
-        name,
-        password: hashedPassword,
-      });
-
-      await this.usersRepository.save(user);
-      this.logger.log(`User registered successfully: ${email}`);
-
-      // Generate JWT token
-      const payload = { email: user.email, sub: user.id };
-      const accessToken = this.jwtService.sign(payload);
-
-      return {
-        user,
-        accessToken,
-      };
-    } catch (error) {
-      if (error instanceof ConflictException) throw error;
-      this.logger.error(`Registration failed for ${registerDto.email}: ${error.message}`, error.stack);
-      throw new InternalServerErrorException('Failed to register user');
+  /** Sign-up always creates a normal "user" account, whatever the input contains. */
+  async register(input: RegisterDto): Promise<AuthResult> {
+    const email = normalizeEmail(input.email);
+    if (await this.users.exists({ where: { email } })) {
+      throw new ConflictException(EMAIL_TAKEN);
     }
+    const user = this.users.create({
+      id: randomUUID(),
+      email,
+      displayName: input.displayName.trim(),
+      passwordHash: await this.hasher.hash(input.password),
+      role: 'user',
+      isActive: true,
+      consentGiven: false,
+      lastSyncAt: null,
+      tokenVersion: 0,
+    });
+    try {
+      await this.users.insert(user);
+    } catch (error) {
+      if (isDuplicateEntryError(error)) throw new ConflictException(EMAIL_TAKEN);
+      throw error;
+    }
+    const saved = await this.users.findOneOrFail({ where: { id: user.id } });
+    return { user: toUserView(saved), tokens: await this.tokens.issueTokens(saved) };
   }
 
-  async login(loginDto: LoginDto): Promise<{ user: User; accessToken: string }> {
-    try {
-      const { email, password } = loginDto;
-      this.logger.log(`Login attempt for email: ${email}`);
-
-      // Find user
-      const user = await this.usersRepository.findOne({ where: { email } });
-      if (!user) {
-        this.logger.warn(`Login failed - user not found: ${email}`);
-        throw new UnauthorizedException('Invalid credentials');
-      }
-
-      if (user.isSuspended) {
-        this.logger.warn(`Login failed - account suspended: ${email}`);
-        throw new UnauthorizedException('Your account has been suspended. Please contact support.');
-      }
-
-      // Verify password
-      const isPasswordValid = await bcrypt.compare(password, user.password);
-      if (!isPasswordValid) {
-        this.logger.warn(`Login failed - invalid password: ${email}`);
-        throw new UnauthorizedException('Invalid credentials');
-      }
-
-      // Generate JWT token
-      const payload = { email: user.email, sub: user.id };
-      const accessToken = this.jwtService.sign(payload);
-      this.logger.log(`Login successful for email: ${email}`);
-
-      return {
-        user,
-        accessToken,
-      };
-    } catch (error) {
-      if (error instanceof UnauthorizedException) throw error;
-      this.logger.error(`Login failed for ${loginDto.email}: ${error.message}`, error.stack);
-      throw new InternalServerErrorException('Failed to login');
+  async login(input: LoginDto): Promise<AuthResult> {
+    const user = await this.users.findOne({ where: { email: normalizeEmail(input.email) } });
+    if (!user) {
+      await this.hasher.verifyAgainstDummy(input.password);
+      throw new UnauthorizedException(BAD_CREDENTIALS);
     }
-  }
-
-  async validateUser(userId: number): Promise<User> {
-    try {
-      this.logger.log(`Validating user ${userId}`);
-      const user = await this.usersRepository.findOne({ where: { id: userId } });
-      if (!user) {
-        this.logger.warn(`User validation failed - user not found: ${userId}`);
-        throw new UnauthorizedException('User not found');
-      }
-      return user;
-    } catch (error) {
-      if (error instanceof UnauthorizedException) throw error;
-      this.logger.error(`User validation failed for ${userId}: ${error.message}`, error.stack);
-      throw new InternalServerErrorException('Failed to validate user');
+    if (!(await this.hasher.verify(input.password, user.passwordHash))) {
+      throw new UnauthorizedException(BAD_CREDENTIALS);
     }
-  }
-
-  async requestPasswordReset(email: string): Promise<string> {
-    try {
-      this.logger.log(`Password reset request for email: ${email}`);
-      const user = await this.usersRepository.findOne({ where: { email } });
-      if (!user) {
-        // Don't reveal if email exists for security
-        this.logger.warn(`Password reset requested for non-existent email: ${email}`);
-        return 'If the email exists, a reset link has been sent';
-      }
-
-      // Generate reset token
-      const resetToken = crypto.randomBytes(32).toString('hex');
-      const hashedToken = await bcrypt.hash(resetToken, 10);
-
-      // Set token expiry (1 hour from now)
-      const expiresAt = new Date();
-      expiresAt.setHours(expiresAt.getHours() + 1);
-
-      // Save hashed token and expiry
-      user.passwordResetToken = hashedToken;
-      user.passwordResetExpires = expiresAt;
-      await this.usersRepository.save(user);
-      this.logger.log(`Password reset token generated for email: ${email}`);
-
-      // In production, send email with resetToken
-      // For now, return the token (remove this in production!)
-      return resetToken;
-    } catch (error) {
-      this.logger.error(`Password reset request failed for ${email}: ${error.message}`, error.stack);
-      throw new InternalServerErrorException('Failed to process password reset request');
+    if (!user.isActive) {
+      throw new ForbiddenException(ACCOUNT_INACTIVE);
     }
-  }
-
-  async resetPassword(token: string, newPassword: string): Promise<void> {
-    try {
-      this.logger.log('Attempting password reset with provided token');
-
-      // Find user with valid reset token
-      const users = await this.usersRepository.find({
-        where: {
-          passwordResetExpires: (await import('typeorm')).MoreThan(new Date()),
-        },
-      });
-
-      let user: User = null;
-      for (const u of users) {
-        if (u.passwordResetToken) {
-          const isValid = await bcrypt.compare(token, u.passwordResetToken);
-          if (isValid) {
-            user = u;
-            break;
-          }
-        }
-      }
-
-      if (!user) {
-        this.logger.warn('Password reset failed - invalid or expired token');
-        throw new BadRequestException('Invalid or expired reset token');
-      }
-
-      // Hash new password
-      const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-      // Update password and clear reset token
-      user.password = hashedPassword;
-      user.passwordResetToken = null;
-      user.passwordResetExpires = null;
-      await this.usersRepository.save(user);
-      this.logger.log(`Password reset successful for user ${user.id}`);
-    } catch (error) {
-      if (error instanceof BadRequestException) throw error;
-      this.logger.error(`Password reset failed: ${error.message}`, error.stack);
-      throw new InternalServerErrorException('Failed to reset password');
-    }
-  }
-
-  async getUserProfile(userId: number): Promise<User> {
-    try {
-      this.logger.log(`Fetching profile for user ${userId}`);
-      const user = await this.usersRepository.findOne({ where: { id: userId } });
-      if (!user) {
-        this.logger.warn(`Profile fetch failed - user not found: ${userId}`);
-        throw new UnauthorizedException('User not found');
-      }
-      return user;
-    } catch (error) {
-      if (error instanceof UnauthorizedException) throw error;
-      this.logger.error(`Profile fetch failed for user ${userId}: ${error.message}`, error.stack);
-      throw new InternalServerErrorException('Failed to fetch user profile');
-    }
+    return { user: toUserView(user), tokens: await this.tokens.issueTokens(user) };
   }
 }

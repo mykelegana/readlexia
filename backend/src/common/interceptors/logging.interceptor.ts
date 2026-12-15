@@ -1,33 +1,25 @@
-import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Logger } from '@nestjs/common';
-import { Observable } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
-import { throwError } from 'rxjs';
+import { CallHandler, ExecutionContext, Injectable, Logger, NestInterceptor } from '@nestjs/common';
+import { Request, Response } from 'express';
+import { Observable, tap } from 'rxjs';
 
+/**
+ * Logs method, path (no query string), status and duration. Never logs bodies,
+ * headers or account details.
+ */
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
-  private readonly logger = new Logger(LoggingInterceptor.name);
+  private readonly logger = new Logger('HTTP');
 
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    const request = context.switchToHttp().getRequest();
-    const { method, url } = request;
-    const requestId = request.id || 'unknown';
-    const now = Date.now();
-
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    const http = context.switchToHttp();
+    const request = http.getRequest<Request>();
+    const started = Date.now();
     return next.handle().pipe(
       tap(() => {
-        const response = context.switchToHttp().getResponse();
-        const delay = Date.now() - now;
+        const response = http.getResponse<Response>();
         this.logger.log(
-          `[${requestId}] ${method} ${url} ${response.statusCode} - ${delay}ms`,
+          `[${request.id ?? 'unknown'}] ${request.method} ${request.path} ${response.statusCode} - ${Date.now() - started}ms`,
         );
-      }),
-      catchError((error) => {
-        const delay = Date.now() - now;
-        this.logger.error(
-          `[${requestId}] ${method} ${url} ERROR - ${delay}ms`,
-          error.stack,
-        );
-        return throwError(() => error);
       }),
     );
   }

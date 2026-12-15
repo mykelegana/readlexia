@@ -1,52 +1,43 @@
-import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { HelpContentService } from './admin/help-content.service';
-import { HelpContent } from './admin/help-content.entity';
-import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
-import { DocumentsModule } from './documents/documents.module';
-import { ExercisesModule } from './exercises/exercises.module';
-import { AdminModule } from './admin/admin.module';
-import { NotificationsModule } from './notifications/notifications.module';
-import { validate } from './common/config/env.validation';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
-import { SeederService } from './admin/seeder.service';
+import { APP_CONFIG, AppConfig } from './config/app-config';
+import { AppConfigModule } from './config/app-config.module';
+import { buildTypeOrmOptions } from './database/typeorm-options';
+import { FeedbackModule } from './feedback/feedback.module';
+import { HealthController } from './health.controller';
+import { UsersModule } from './users/users.module';
+
+/** Default per-IP limit for every route; auth routes set stricter limits. */
+export const DEFAULT_RATE_LIMIT = { name: 'default', limit: 100, ttl: 60_000 };
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      validate,
+    AppConfigModule,
+    TypeOrmModule.forRootAsync({
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => buildTypeOrmOptions(config),
     }),
-    TypeOrmModule.forRoot({
-      type: 'mysql',
-      host: process.env.DB_HOST || 'localhost',
-      port: parseInt(process.env.DB_PORT) || 3306,
-      username: process.env.DB_USERNAME || 'root',
-      password: process.env.DB_PASSWORD || '',
-      database: process.env.DB_DATABASE || 'readlexia',
-      entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: true,
-      logging: process.env.NODE_ENV === 'development',
-      retryAttempts: 5,
-      retryDelay: 3000,
-    }),
-    TypeOrmModule.forFeature([HelpContent]),
-    UsersModule,
+    ThrottlerModule.forRoot([DEFAULT_RATE_LIMIT]),
     AuthModule,
-    DocumentsModule,
-    ExercisesModule,
-    AdminModule,
-    NotificationsModule,
+    UsersModule,
+    FeedbackModule,
   ],
-  controllers: [AppController],
-  providers: [AppService, HelpContentService, SeederService],
+  controllers: [HealthController],
+  providers: [
+    // Order matters: rate limit first, then authentication, then roles.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useExisting: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+  ],
 })
 export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
+  configure(consumer: MiddlewareConsumer): void {
     consumer.apply(RequestIdMiddleware).forRoutes('*');
   }
 }

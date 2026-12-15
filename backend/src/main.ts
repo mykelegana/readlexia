@@ -1,57 +1,25 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { config as loadDotenv } from 'dotenv';
 import { AppModule } from './app.module';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
-import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import helmet from 'helmet';
+import { configureApp } from './app.setup';
+import { APP_CONFIG, AppConfig } from './config/app-config';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const logger = new Logger('Bootstrap');
-
-  try {
-    // Security: Add helmet middleware for HTTP headers
-    app.use(helmet());
-
-    // Enable CORS with specific configuration
-    app.enableCors({
-      origin: [
-        'http://localhost:5174',
-        process.env.FRONTEND_URL || 'http://localhost:5174',
-      ],
-      credentials: true,
-    });
-
-    // Global validation pipe
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true, // Strip properties that don't have decorators
-        forbidNonWhitelisted: true, // Throw error if non-whitelisted properties are present
-        transform: true, // Automatically transform payloads to DTO instances
-        transformOptions: {
-          enableImplicitConversion: true, // Enable type conversion
-        },
-      }),
-    );
-
-    // Global exception filter
-    app.useGlobalFilters(new AllExceptionsFilter());
-
-    // Global interceptors
-    app.useGlobalInterceptors(new LoggingInterceptor());
-    app.useGlobalInterceptors(new TransformInterceptor());
-
-    const port = process.env.PORT || 3000;
-    await app.listen(port);
-
-    logger.log(`Backend running on http://localhost:${port}`);
-    logger.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-    logger.log(`Security: Helmet middleware enabled`);
-  } catch (error) {
-    logger.error('Failed to start application', error.stack);
-    process.exit(1);
-  }
+async function bootstrap(): Promise<void> {
+  loadDotenv({ quiet: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const config = app.get<AppConfig>(APP_CONFIG);
+  configureApp(app, config);
+  app.enableShutdownHooks();
+  await app.listen(config.port);
+  new Logger('Bootstrap').log(`Readlexia API listening on port ${config.port} (${config.nodeEnv})`);
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  new Logger('Bootstrap').error(
+    'Failed to start the API',
+    error instanceof Error ? error.stack : String(error),
+  );
+  process.exit(1);
+});

@@ -1,28 +1,27 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { MailModule } from '../mail/mail.module';
+import { User } from '../users/user.entity';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { JwtStrategy } from './strategies/jwt.strategy';
-import { User } from '../users/user.entity';
+import { PasswordResetCode } from './entities/password-reset-code.entity';
+import { RefreshToken } from './entities/refresh-token.entity';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { PasswordHasher } from './password-hasher.service';
+import { PasswordResetService } from './password-reset.service';
+import { TokenService } from './token.service';
 
 @Module({
+  // The secret is passed on every sign/verify call from AppConfig, so there is no
+  // module-level default (and no fallback secret).
   imports: [
-    TypeOrmModule.forFeature([User]),
-    PassportModule,
-    JwtModule.registerAsync({
-      imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET') || 'your-secret-key-change-in-production',
-        signOptions: { expiresIn: '7d' },
-      }),
-      inject: [ConfigService],
-    }),
+    TypeOrmModule.forFeature([User, RefreshToken, PasswordResetCode]),
+    JwtModule.register({}),
+    MailModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
-  exports: [AuthService],
+  providers: [AuthService, TokenService, PasswordResetService, PasswordHasher, JwtAuthGuard],
+  exports: [TokenService, PasswordHasher, JwtAuthGuard],
 })
-export class AuthModule { }
+export class AuthModule {}

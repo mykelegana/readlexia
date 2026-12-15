@@ -1,70 +1,79 @@
-import { Controller, Post, Body, Get, UseGuards, Request } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
-import { RequestPasswordResetDto, ResetPasswordDto } from './dto/reset-password.dto';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { Public } from '../common/decorators/public.decorator';
+import { AuthResult, AuthService } from './auth.service';
+import {
+  ForgotPasswordDto,
+  LoginDto,
+  RefreshTokenDto,
+  RegisterDto,
+  ResetPasswordDto,
+} from './dto/auth.dto';
+import { PasswordResetService } from './password-reset.service';
+import { TokenPair, TokenService } from './token.service';
 
+const MINUTE = 60_000;
+
+/** Strict per-IP limits on the endpoints that attackers would brute-force. */
+export const AUTH_LIMITS = {
+  register: { limit: 3, ttl: MINUTE },
+  login: { limit: 5, ttl: MINUTE },
+  refresh: { limit: 20, ttl: MINUTE },
+  forgot: { limit: 3, ttl: 15 * MINUTE },
+  reset: { limit: 5, ttl: 15 * MINUTE },
+} as const;
+
+@Public()
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) { }
+  constructor(
+    private readonly auth: AuthService,
+    private readonly tokens: TokenService,
+    private readonly passwordReset: PasswordResetService,
+  ) {}
 
+  @Throttle({ default: AUTH_LIMITS.register })
   @Post('register')
-  async register(@Body() registerDto: RegisterDto) {
-    const result = await this.authService.register(registerDto);
-    return {
-      message: 'Registration successful',
-      user: {
-        id: result.user.id,
-        email: result.user.email,
-        name: result.user.name,
-        role: result.user.role,
-      },
-      accessToken: result.accessToken,
-    };
+  register(@Body() body: RegisterDto): Promise<AuthResult> {
+    return this.auth.register(body);
   }
 
+  @Throttle({ default: AUTH_LIMITS.login })
   @Post('login')
-  async login(@Body() loginDto: LoginDto) {
-    const result = await this.authService.login(loginDto);
+  @HttpCode(HttpStatus.OK)
+  login(@Body() body: LoginDto): Promise<AuthResult> {
+    return this.auth.login(body);
+  }
+
+  @Throttle({ default: AUTH_LIMITS.refresh })
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  refresh(@Body() body: RefreshTokenDto): Promise<TokenPair> {
+    return this.tokens.rotate(body.refreshToken);
+  }
+
+  @Throttle({ default: AUTH_LIMITS.refresh })
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(@Body() body: RefreshTokenDto): Promise<void> {
+    await this.tokens.revoke(body.refreshToken);
+  }
+
+  @Throttle({ default: AUTH_LIMITS.forgot })
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async forgotPassword(@Body() body: ForgotPasswordDto): Promise<{ message: string }> {
+    await this.passwordReset.requestCode(body.email);
     return {
-      message: 'Login successful',
-      user: {
-        id: result.user.id,
-        email: result.user.email,
-        name: result.user.name,
-        role: result.user.role,
-      },
-      accessToken: result.accessToken,
+      message:
+        'If an account uses this email, a 6-digit code is on its way. It expires in 15 minutes.',
     };
   }
 
-  @Post('password/request-reset')
-  async requestPasswordReset(@Body() requestPasswordResetDto: RequestPasswordResetDto) {
-    const token = await this.authService.requestPasswordReset(requestPasswordResetDto.email);
-    return {
-      message: 'If the email exists, a reset link has been sent',
-      // Remove this in production! Only for development
-      resetToken: token,
-    };
-  }
-
+  @Throttle({ default: AUTH_LIMITS.reset })
   @Post('password/reset')
-  async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    await this.authService.resetPassword(resetPasswordDto.token, resetPasswordDto.newPassword);
-    return {
-      message: 'Password reset successful',
-    };
-  }
-
-  @Get('profile')
-  @UseGuards(JwtAuthGuard)
-  async getProfile(@Request() req) {
-    const user = await this.authService.getUserProfile(req.user.userId);
-    return {
-      id: user.id,
-      email: user.email,
-      name: user.name, role: user.role, createdAt: user.createdAt,
-    };
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetPassword(@Body() body: ResetPasswordDto): Promise<void> {
+    await this.passwordReset.resetPassword(body.email, body.code, body.newPassword);
   }
 }
