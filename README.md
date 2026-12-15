@@ -8,16 +8,23 @@ John Michael C. Nanos, Justin Mykel C. Egana and Stanly Andrei B. Amoyo.
 
 Readlexia is being rebuilt as an **Android app** (React Native + TypeScript), with an
 optional NestJS + MySQL backend for accounts, sync and the AI features. The planned
-features are listed in [CLAUDE.md](CLAUDE.md) and come from the capstone paper. Where the
-code differs from the approved paper, the difference is logged in
-[docs/DEVIATIONS.md](docs/DEVIATIONS.md).
+features come from the approved capstone paper. The team keeps its working notes (the
+project rules, the audit of the old version and the log of differences from the paper)
+as local files that are not committed.
 
 ## Current status
 
-Phase 2 of the rebuild is done. Right now:
+Phase 3 of the rebuild is done. Right now:
 
 - **`mobile/`** has no app code. It only holds a placeholder `package.json`.
-- **`packages/engine/`** has no code. It is a placeholder for the shared phonics logic.
+- **`packages/engine/`** has the shared phonics logic, with unit tests. Nothing uses it
+  yet: no app screen calls it, and the backend does not import it. It contains the five
+  skills, the grapheme parser, the syllable splitter, syllable types, Bayesian Knowledge
+  Tracing, spaced repetition, next-step rules, the decodability checker and the draft
+  word bank. See [packages/engine/README.md](packages/engine/README.md) and
+  [docs/engine-explained.md](docs/engine-explained.md).
+- **The word bank is a draft.** Every item is pending review by the evaluator. Her
+  checklist is in [docs/evaluator-review/](docs/evaluator-review/README.md).
 - **`backend/`** has accounts and security only:
   - sign-up, login, refresh tokens and password reset by emailed code;
   - `/me`, roles, and feedback;
@@ -36,10 +43,11 @@ Readlexia/
 ├── backend/            NestJS + TypeORM + MySQL API
 ├── mobile/             React Native Android app (not created yet)
 ├── packages/
-│   └── engine/         Shared pure-TypeScript logic (not started yet)
+│   └── engine/         Shared pure-TypeScript phonics engine (see its README)
 ├── assets/
 │   └── fonts/          Font files and their SIL OFL licences (see its README)
-├── docs/               Audit report and deviations log (the paper stays local, not committed)
+├── docs/               Engine explainer and the evaluator's review checklist
+│                       (the paper and the team's working notes stay local)
 ├── eslint.config.mjs   ESLint config for all workspaces
 ├── tsconfig.base.json  Strict TypeScript settings for the new packages
 └── package.json        npm workspaces root and shared scripts
@@ -68,8 +76,8 @@ npm install
 | `npm run format:check` | Prettier check over the repo                     |
 | `npm run format`       | Prettier write over the repo                     |
 
-At the moment only `backend/` has these scripts. `npm test` runs the backend unit
-tests, which need no database.
+`backend/` and `packages/engine/` have these scripts. `npm test` runs the backend unit
+tests (no database needed) and the engine tests (with a 100% coverage requirement).
 
 ## Running the backend
 
