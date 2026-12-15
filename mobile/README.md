@@ -40,6 +40,16 @@ npm run android -w mobile        # build, install and start on the emulator or p
 cd mobile/android && ./gradlew assembleDebug   # the debug APK only
 ```
 
+**Windows: path length.** The native (C++) part of the build fails with "Filename longer than 260
+characters" when the repo sits in a long folder such as an OneDrive Desktop path. Either clone the
+repo to a short path (for example `C:\\dev\\readlexia`) or map a drive letter first:
+`subst R: "C:\\path\\to\\Readlexia"`, then build from `R:\\mobile\\android`. Remove it later
+with `subst R: /D`. Run npm and ESLint from the real path, not the drive letter.
+
+**The debug APK does not contain the JavaScript.** It loads it from the Metro dev server, so on a
+phone run `npm run start -w mobile` on the computer and `adb reverse tcp:8081 tcp:8081`. A release
+build (not tried yet) bundles the JavaScript.
+
 The APK is written to `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 The debug build contains the architectures `arm64-v8a` and `x86_64`. A release build must also add
 `armeabi-v7a` (edit `reactNativeArchitectures` in `android/gradle.properties`).
