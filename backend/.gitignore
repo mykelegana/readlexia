@@ -1,53 +1,14 @@
-# Backend .gitignore template
-# Copy this to backend/.gitignore
-
-# Dependencies
-node_modules/
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
-
-# Environment variables
-.env
-.env.local
-.env.*.local
+# Backend-specific ignores (the root .gitignore covers node_modules, logs and editor files).
+# The lockfile is NOT ignored: with npm workspaces it lives at the repo root.
 
 # Build output
 dist/
-build/
 *.tsbuildinfo
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
+# Environment variables (keep the example)
+.env
+.env.*
+!.env.example
 
-# Logs
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Runtime data
-pids/
-*.pid
-*.seed
-
-# Testing
+# Test output
 coverage/
-.nyc_output/
-
-# Misc
-.cache/
-.eslintcache
-
-# Backup and temporary files
-*.backup
-*.OLD.*
-*.INTEGRATED.*
-*.UPDATED.*
-*.RATE_LIMITED.*

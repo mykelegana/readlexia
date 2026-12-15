@@ -1,0 +1,17 @@
+# Store text files with LF in the repo. gradlew and other shell scripts break with CRLF.
+* text=auto eol=lf
+
+# Windows batch files need CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.jar binary
+*.pdf binary
+*.docx binary

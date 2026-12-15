@@ -1,17 +1,44 @@
-
-@"
+# Dependencies
 node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# Environment files (keep the examples)
 .env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# OS and editor files
 .DS_Store
-.vite/
-"@ | Out-File -FilePath .gitignore -Encoding UTF8
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
 
-git add .gitignore
+# Android / Gradle (React Native app in mobile/)
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/android/.cxx/
+**/android/app/.cxx/
+**/android/local.properties
+**/android/captures/
+*.apk
+*.aab
+*.keystore
+!debug.keystore
 
-ERROR_HANDLING_IMPROVEMENTS.md
-ERROR_HANDLING_QUICK_REFERENCE.md
-EXERCISE_FIXES_SUMMARY.md
-SYSTEM_ANALYTICS_AUDIT_REPORT.md
+# Metro bundler
+.metro-health-check*
 
 # Capstone paper and feature list stay local (not committed)
 docs/FINAL_Revised_Readlexia_Documentation.pdf
