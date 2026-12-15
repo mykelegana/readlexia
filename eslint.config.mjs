@@ -25,6 +25,13 @@ export default defineConfig(
     },
   },
   {
+    // Tests build Nest ExecutionContexts from method references on purpose.
+    files: ['**/*.spec.ts', '**/test/**/*.ts'],
+    rules: {
+      '@typescript-eslint/unbound-method': 'off',
+    },
+  },
+  {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [tseslint.configs.disableTypeChecked],
   },
