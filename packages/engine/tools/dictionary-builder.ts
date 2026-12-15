@@ -1,0 +1,166 @@
+/**
+ * Builds the bundled pronunciation subset from the CMU Pronouncing Dictionary.
+ * Pure functions; scripts/build-dictionary.ts does the file reading and writing.
+ *
+ * Which words are kept:
+ * - words on the public-domain 12dicts "3esl" common-word list that are in CMU,
+ *   plus their inflected forms that are also in CMU (cats, jumped, running, happier),
+ *   plus extra words the engine needs (high-frequency lists, seed words, golden list);
+ * - only lowercase a-z words with at most 4 syllables;
+ * - only pronunciations whose spelling lines up with our sound pairings, so every kept
+ *   word can be split into graphemes and syllables.
+ */
+import { alignPronunciation } from '../src/graphemes';
+import { countVowelSounds } from '../src/phonemes';
+import { serializeDictionary, type Pronunciations } from '../src/dictionary';
+import { ALL_PAIRINGS } from '../src/skills';
+
+/** Parses cmudict.dict text: "word PH ON ES", variants written "word(2) ...", "#" comments. */
+export function parseCmuText(text: string): Map<string, string[][]> {
+  const entries = new Map<string, string[][]>();
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = (rawLine.split('#')[0] as string).trim();
+    if (line === '') continue;
+    const [head, ...phonemes] = line.split(/\s+/) as [string, ...string[]];
+    const word = head.replace(/\(\d+\)$/, '');
+    const list = entries.get(word) ?? [];
+    list.push(phonemes);
+    entries.set(word, list);
+  }
+  return entries;
+}
+
+/**
+ * Reads a 12dicts list: one entry per line. Capitalised single words (Monday, April)
+ * are kept in lowercase; abbreviations and phrases are dropped.
+ */
+export function readWordList(text: string): string[] {
+  const words: string[] = [];
+  for (const entry of text.split(/\r?\n/)) {
+    const word = entry.trim();
+    if (/^[a-z]+$/.test(word)) words.push(word);
+    else if (/^[A-Z][a-z]+$/.test(word)) words.push(word.toLowerCase());
+  }
+  return words;
+}
+
+/** Spelling variants of common inflections and suffixes for a base word. */
+export function inflectionsOf(base: string): string[] {
+  const forms = new Set<string>();
+  for (const suffix of [
+    's',
+    'es',
+    'ed',
+    'd',
+    'ing',
+    'er',
+    'est',
+    'ly',
+    'y',
+    'ful',
+    'ness',
+    'less',
+    'ment',
+  ]) {
+    forms.add(base + suffix);
+  }
+  if (base.endsWith('e')) {
+    const stem = base.slice(0, -1);
+    for (const suffix of ['ing', 'er', 'est', 'y']) forms.add(stem + suffix);
+  }
+  if (base.endsWith('y')) {
+    const stem = base.slice(0, -1);
+    for (const suffix of ['ies', 'ied', 'ier', 'iest', 'ily', 'iness']) forms.add(stem + suffix);
+  }
+  if (base.length >= 3) {
+    const last = base.charAt(base.length - 1);
+    for (const suffix of ['ed', 'ing', 'er', 'est', 'y']) forms.add(base + last + suffix);
+  }
+  return [...forms];
+}
+
+export interface SubsetResult {
+  readonly entries: Map<string, Pronunciations>;
+  /** Candidate words that are in CMU but whose pronunciations could not be lined up. */
+  readonly unaligned: string[];
+  /** Extra words that are not in CMU at all. */
+  readonly missingExtras: string[];
+}
+
+export const MAX_SYLLABLES = 4;
+
+export function selectSubset(
+  cmu: ReadonlyMap<string, readonly (readonly string[])[]>,
+  commonWords: readonly string[],
+  extraWords: readonly string[],
+): SubsetResult {
+  const candidates = new Set<string>();
+  for (const word of commonWords) {
+    if (!/^[a-z]+$/.test(word) || !cmu.has(word)) continue;
+    candidates.add(word);
+    for (const form of inflectionsOf(word)) {
+      if (cmu.has(form)) candidates.add(form);
+    }
+  }
+  const missingExtras: string[] = [];
+  for (const word of extraWords) {
+    if (cmu.has(word)) candidates.add(word);
+    else missingExtras.push(word);
+  }
+  const entries = new Map<string, Pronunciations>();
+  const unaligned: string[] = [];
+  for (const word of [...candidates].sort()) {
+    if (!/^[a-z]+$/.test(word)) continue;
+    const variants = (cmu.get(word) as readonly (readonly string[])[]).filter(
+      (variant) =>
+        countVowelSounds(variant) <= MAX_SYLLABLES &&
+        alignPronunciation(word, variant, ALL_PAIRINGS) !== null,
+    );
+    if (variants.length > 0) entries.set(word, variants);
+    else unaligned.push(word);
+  }
+  return { entries, unaligned, missingExtras: missingExtras.sort() };
+}
+
+export interface SourceInfo {
+  readonly cmudictCommit: string;
+  readonly cmudictDate: string;
+  readonly cmudictLicence: string;
+  readonly wordListName: string;
+}
+
+/** Renders src/data/cmudict-subset.ts with the full CMU licence at the top. */
+export function renderSubsetModule(
+  entries: ReadonlyMap<string, Pronunciations>,
+  source: SourceInfo,
+): string {
+  const licence = source.cmudictLicence
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => ` * ${line}`.trimEnd())
+    .join('\n');
+  return [
+    '/*',
+    ' * Subset of the CMU Pronouncing Dictionary, generated by',
+    ' * packages/engine/scripts/build-dictionary.ts. Do not edit by hand.',
+    ` * Source: https://github.com/cmusphinx/cmudict, cmudict.dict at commit ${source.cmudictCommit}`,
+    ` * (${source.cmudictDate}). Words selected with the 12dicts "${source.wordListName}" list`,
+    ' * (compiled by Alan Beale, released to the public domain; acknowledged with thanks).',
+    ' * Phonemes are stored one character per ARPAbet symbol; see src/dictionary.ts.',
+    ' *',
+    ' * The CMU Pronouncing Dictionary licence follows, as its conditions require.',
+    ' *',
+    licence,
+    ' */',
+    '',
+    `export const CMUDICT_SUBSET_INFO = ${JSON.stringify({
+      cmudictCommit: source.cmudictCommit,
+      cmudictDate: source.cmudictDate,
+      wordList: `12dicts ${source.wordListName}`,
+      words: entries.size,
+    })} as const;`,
+    '',
+    `export const CMUDICT_SUBSET = ${JSON.stringify(serializeDictionary(entries))};`,
+    '',
+  ].join('\n');
+}
