@@ -9,5 +9,21 @@
   ],
   "engines": {
     "node": ">=20"
+  },
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "type-check": "npm run type-check --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

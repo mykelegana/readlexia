@@ -1,4 +1,10 @@
 {
+  // TEMPORARY (Phase 1): `nest build` / `nest start` compile the old backend with
+  // strict off so it still runs. `npm run type-check`, lint and Jest use the strict
+  // tsconfig.json. Remove this override in the backend-cleanup phase.
   "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": false
+  },
   "exclude": ["node_modules", "dist", "test", "**/*.spec.ts"]
 }

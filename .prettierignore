@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+coverage/
+package-lock.json
+**/android/
+assets/fonts/
+docs/*.pdf
+docs/*.docx
